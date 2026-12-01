@@ -1,119 +1,374 @@
 # TechPulse AI
 
-**TechPulse AI** is an editorial, AI-powered technology news publication built with React, Vite, Tailwind CSS, Node.js, Express, MongoDB, RSS aggregation, and Google Gemini. It collects dispatches from TechCrunch, The Verge, and WIRED and distills them into concise ~60-word editorial briefs.
+**TechPulse AI** is an AI-powered editorial technology news platform built using React, Vite, Tailwind CSS, Node.js, Express.js, MongoDB, RSS aggregation, and Google Gemini.
+
+It collects technology news from TechCrunch, The Verge, and WIRED, processes the articles, and generates concise editorial summaries of approximately 60 words.
+
+## Features
+
+- **Automated News Collection:** Fetches technology news from multiple RSS sources.
+- **AI-Powered Summaries:** Uses Google Gemini to generate concise news summaries.
+- **News Categories:** Browse AI, Startups, Gadgets, and Technology news.
+- **News Search:** Search and filter articles by category, source, and keywords.
+- **Article Details:** View individual news articles and their original sources.
+- **Image Management:** Handles and repairs article images.
+- **REST API:** Provides backend endpoints for news, categories, sources, statistics, and health checks.
+- **Scheduled Collection:** Supports automated news collection using scheduled jobs.
+- **Responsive Interface:** Modern React interface with Tailwind CSS and Framer Motion.
 
 ---
 
-## Architecture
+## Technology Stack
 
-- **Frontend (`client/`)**: React 18 + Vite + Tailwind CSS + React Router + Axios + Framer Motion + Lucide React.
-- **Backend (`server/`)**: Express.js REST API, Mongoose ODM, `rss-parser`, `@google/genai`, Helmet, CORS, and rate limiting.
-- **Vercel Serverless Entry (`api/index.js`)**: Exports the Express app (`server/app.js`) as a Vercel Serverless Function with cached MongoDB connections.
-- **Local Server Entry (`server/server.js`)**: Runs the persistent Express server with `node-cron` (every 30 minutes) for local development.
+| Layer | Technologies |
+|---|---|
+| Frontend | React 18, Vite, Tailwind CSS |
+| Routing | React Router |
+| HTTP Client | Axios |
+| UI & Animation | Framer Motion, Lucide React |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| AI Integration | Google Gemini API |
+| News Collection | RSS Parser |
+| Security | Helmet, CORS, Express Rate Limit |
+| Scheduling | Node Cron, Vercel Cron |
+| Deployment | GitHub, Vercel |
 
 ---
 
-## Local Development
+## Project Structure
 
-### Prerequisites
+```text
+techpulse_ai/
+│
+├── api/
+│   └── index.js
+│
+├── client/
+│   ├── public/
+│   ├── src/
+│   ├── package.json
+│   └── vite.config.js
+│
+├── server/
+│   ├── config/
+│   ├── jobs/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── services/
+│   ├── utils/
+│   ├── app.js
+│   ├── server.js
+│   └── package.json
+│
+├── .gitignore
+├── package.json
+├── vercel.json
+└── README.md
+```
 
-- **Node.js** v18+
-- **MongoDB** (local `mongod` on `127.0.0.1:27017` or a MongoDB Atlas URI)
-- **Google Gemini API Key** (optional; falls back to clean RSS excerpts if omitted)
+---
 
-### 1. Backend Setup
+## Prerequisites
+
+Install the following before running the project:
+
+- Node.js 18 or later
+- npm
+- MongoDB local installation or MongoDB Atlas account
+- Google Gemini API key (optional)
+
+---
+
+## Local Development Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/neelpatel-0704/techpulse_ai.git
+cd techpulse_ai
+```
+
+### 2. Backend Setup
 
 ```bash
 cd server
 npm install
-cp .env.example .env
 ```
 
-Edit `server/.env`:
+Create a `.env` file inside the `server` directory using `.env.example` as a reference.
+
+Configure the following variables:
 
 ```env
 PORT=5000
 MONGODB_URI=mongodb://127.0.0.1:27017/techpulse_ai
-GEMINI_API_KEY=your_gemini_api_key_here
-CRON_SECRET=your_local_cron_secret
+GEMINI_API_KEY=your_gemini_api_key
+CRON_SECRET=your_random_secret
 CLIENT_URL=http://localhost:5173
 NODE_ENV=development
 ```
 
-Start the local backend:
+Start the backend:
 
 ```bash
 npm run dev
 ```
 
-### 2. Frontend Setup
+The backend will run at:
+
+```text
+http://localhost:5000
+```
+
+### 3. Frontend Setup
+
+Open another terminal:
 
 ```bash
 cd client
 npm install
-cp .env.example .env
 npm run dev
 ```
 
-Open `http://localhost:5173`. Vite proxies `/api/*` requests to `http://localhost:5000`.
+Open the application:
+
+```text
+http://localhost:5173
+```
+
+The Vite development server proxies `/api` requests to the local Express backend at port 5000.
 
 ---
 
-## Production Deployment (Vercel + GitHub)
+## API Endpoints
 
-### 1. MongoDB Atlas Setup
+The backend provides the following API endpoints:
 
-1. Create a cluster in [MongoDB Atlas](https://www.mongodb.com/atlas).
-2. Create a database user with read/write permissions.
-3. Under **Network Access**, allow Vercel's serverless IP access (`0.0.0.0/0` or Atlas IP integration).
-4. Copy the connection string:
-   ```
-   mongodb+srv://<username>:<password>@<cluster>.mongodb.net/techpulse_ai?retryWrites=true&w=majority
-   ```
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | Check backend and database health |
+| GET | `/api/news` | Retrieve news articles |
+| GET | `/api/news/categories` | Retrieve news categories |
+| GET | `/api/news/sources` | Retrieve news sources |
+| GET | `/api/news/stats` | Retrieve news statistics |
+| GET | `/api/news/:id` | Retrieve an individual article |
+| POST | `/api/news/refresh` | Trigger news collection |
+| GET | `/api/news/cron` | Scheduled news collection endpoint |
+| POST | `/api/news/repair-images` | Repair article images |
 
-### 2. Import GitHub Repository in Vercel
+**Note:** Protected endpoints may require authorization. Check the backend route implementation for the required headers and permissions.
 
-1. Go to [Vercel Dashboard](https://vercel.com/new) and import `pateldarshan0225-sudo/TECHPULSE`.
-2. Keep **Root Directory** as `./` (repository root).
-3. `vercel.json` automatically configures:
-   - **Build Command**: `npm run vercel-build`
-   - **Output Directory**: `client/dist`
-   - **API Routing**: `/api/*` → `/api/index.js`
-   - **SPA Routing**: All other routes → `/index.html`
+---
 
-### 3. Configure Vercel Environment Variables
+## Production Deployment — Vercel + GitHub
 
-In **Vercel Project → Settings → Environment Variables**, add:
+TechPulse AI supports deployment through Vercel using its Express serverless entry point.
 
-| Variable | Required | Description |
-| --- | --- | --- |
-| `MONGODB_URI` | Yes | MongoDB Atlas connection string |
-| `GEMINI_API_KEY` | Recommended | Google Gemini API key (server-side only) |
-| `CRON_SECRET` | Yes | Random secret string to protect `/api/news/cron` |
-| `NODE_ENV` | Yes | Set to `production` |
-| `CLIENT_URL` | Optional | Comma-separated allowed origins if using a custom domain |
+### 1. Upload the Project to GitHub
 
-> **Security**: Never prefix `MONGODB_URI`, `GEMINI_API_KEY`, or `CRON_SECRET` with `VITE_`. Leave `VITE_API_URL` unset so the frontend uses same-origin `/api`.
+GitHub Repository:
 
-### 4. Cron Scheduling Notes (Hobby vs Pro)
+https://github.com/neelpatel-0704/techpulse_ai
 
-- `vercel.json` is configured with a daily Vercel Cron (`"0 6 * * *"` hitting `/api/news/cron`) so deployments succeed on **both Vercel Hobby and Pro plans**.
-- **If you are on Vercel Pro** and want 30-minute updates, change `"schedule"` in `vercel.json` to `"*/30 * * * *"`.
-- **If you are on Vercel Hobby** and want 30-minute updates, you can trigger `https://<your-app>.vercel.app/api/news/cron` every 30 minutes from an external scheduler (e.g., GitHub Actions or cron-job.org) with header:
-  ```
-  Authorization: Bearer <YOUR_CRON_SECRET>
-  ```
+Push your latest changes to the `main` branch.
 
-### 5. Post-Deploy Verification
+### 2. Configure MongoDB Atlas
 
-1. Visit `https://<your-app>.vercel.app/api/health` — verify `"status": "ok"` and `"database": "connected"`.
-2. Trigger initial collection by clicking **Refresh Edition** in the UI (or calling `POST /api/news/refresh`).
-3. Visit `/explore`, `/bookmarks`, and `/about` and refresh the browser to confirm SPA routing works.
+1. Create a MongoDB Atlas account.
+2. Create a database cluster.
+3. Create a database user with appropriate read/write permissions.
+4. Configure Network Access to allow your deployed application to connect.
+5. Copy your MongoDB connection string.
+
+Use this connection string format:
+
+```text
+mongodb+srv://USERNAME:PASSWORD@YOUR_CLUSTER.mongodb.net/techpulse_ai?retryWrites=true&w=majority
+```
+
+Use a strong database password. Restrict network access to trusted addresses where possible. If using `0.0.0.0/0`, understand that it allows connections from any IP address, so strong credentials and appropriate database permissions are essential.
+
+### 3. Import the GitHub Repository into Vercel
+
+1. Open https://vercel.com/new
+2. Sign in using GitHub.
+3. Import `neelpatel-0704/techpulse_ai`.
+4. Set the Root Directory to the repository root (`./`).
+5. Use the Vite/React frontend build configuration.
+
+The project uses the following build configuration:
+
+| Setting | Value |
+|---|---|
+| Framework | Vite |
+| Root Directory | `./` |
+| Build Command | `npm run vercel-build` |
+| Output Directory | `client/dist` |
+| Install Command | `npm install` |
+
+The root `vercel.json` configures:
+
+- Frontend build output.
+- API routing through `api/index.js`.
+- Express application integration.
+- SPA fallback routing.
+- Scheduled Cron configuration.
+
+### 4. Configure Environment Variables
+
+Open:
+
+**Vercel Dashboard → Your Project → Settings → Environment Variables**
+
+Add the following variables:
+
+| Variable | Value |
+|---|---|
+| `MONGODB_URI` | Your MongoDB Atlas connection string |
+| `GEMINI_API_KEY` | Your private Gemini API key |
+| `CRON_SECRET` | A strong randomly generated secret |
+| `NODE_ENV` | `production` |
+
+Configure these variables for the Production environment.
+
+`CLIENT_URL` can also be configured if your application requires an explicitly allowed frontend origin.
+
+**Security requirements:**
+
+- Never upload `.env` files to GitHub.
+- Never expose API keys in frontend code.
+- Never prefix backend secrets with `VITE_`.
+- Never share your MongoDB password or Gemini API key publicly.
+
+### 5. Scheduled News Collection
+
+The project supports two scheduling approaches:
+
+**Local development:**
+
+The persistent Express server starts the `node-cron` job configured in `server/jobs/newsCron.js`.
+
+**Production deployment:**
+
+Vercel Cron is configured in `vercel.json` to call:
+
+```text
+/api/news/cron
+```
+
+The current schedule is:
+
+```text
+0 6 * * *
+```
+
+This runs daily at 06:00 UTC (11:30 AM India time).
+
+The schedule can be adjusted according to your Vercel plan's Cron limits.
+
+Make sure the cron endpoint validates the configured secret before performing protected operations.
+
+---
+
+## Post-Deployment Verification
+
+After deploying, verify the following:
+
+### 1. Backend Health
+
+Open:
+
+```text
+https://YOUR-VERCEL-DOMAIN.vercel.app/api/health
+```
+
+Verify that the API reports a healthy status and a connected database.
+
+### 2. Frontend
+
+Open:
+
+```text
+https://YOUR-VERCEL-DOMAIN.vercel.app
+```
+
+Verify that the homepage loads correctly.
+
+### 3. News Functionality
+
+Check:
+
+- News articles load successfully.
+- Category filters work.
+- Search works.
+- Article details open correctly.
+- News refresh works.
+- Images display correctly.
+
+### 4. Page Navigation
+
+Test the following pages:
+
+```text
+/explore
+/bookmarks
+/about
+```
+
+Refresh each page to verify SPA routing.
 
 ---
 
 ## Troubleshooting
 
-- **503 / Database disconnected on `/api/health`**: Verify `MONGODB_URI` in Vercel Environment Variables and ensure Atlas Network Access allows `0.0.0.0/0`.
-- **401 Unauthorized on `/api/news/cron`**: Confirm `CRON_SECRET` is set in Vercel Environment Variables and matches the `Authorization: Bearer <CRON_SECRET>` header.
-- **CORS error on custom domain**: Add your custom domain (e.g., `https://techpulse.yourdomain.com`) to `CLIENT_URL` in Vercel Environment Variables.
+| Issue | Possible Solution |
+|---|---|
+| MongoDB connection failed | Verify `MONGODB_URI` and Atlas Network Access |
+| API returns 500 | Check Vercel function logs and backend errors |
+| Gemini API errors | Verify the private `GEMINI_API_KEY` |
+| CORS errors | Verify allowed frontend origins |
+| News not loading | Check RSS sources, API responses, and database connectivity |
+| Images not displaying | Check image URLs and image repair logic |
+| Cron not running | Check Vercel Cron configuration and endpoint authorization |
+| Page refresh returns 404 | Verify SPA rewrite configuration |
+
+---
+
+## Environment Configuration
+
+The following files should remain private:
+
+```text
+.env
+server/.env
+client/.env
+```
+
+Use `.env.example` files to document required environment variables without including actual secrets.
+
+---
+
+## Future Enhancements
+
+- Personalized technology news recommendations.
+- More RSS news sources.
+- Advanced AI-powered news analysis.
+- Improved search and filtering.
+- User authentication and personalized bookmarks.
+- More advanced analytics and reporting.
+
+---
+
+## Author
+
+**Neel Patel**
+
+GitHub: https://github.com/neelpatel-0704
+
+---
+
+## License
+
+This project is intended for educational and development purposes.
