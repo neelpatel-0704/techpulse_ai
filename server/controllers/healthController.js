@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
-import { getCronStatus } from '../jobs/newsCron.js';
+// import { getCronStatus } from '../jobs/newsCron.js';
+import { getCronStatus } from '../jobs/cronState.js';
 import { getCollectionState } from '../services/newsCollector.js';
 
 const READY_STATES = {
